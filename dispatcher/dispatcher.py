@@ -136,7 +136,8 @@ mqtt_client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
 
 if mqtt_enable_tls:
     mqtt_client.tls_set(certifi.where())
-mqtt_client.username_pw_set(mqtt_username, mqtt_password)
+if mqtt_username:
+    mqtt_client.username_pw_set(mqtt_username, mqtt_password or None)
 mqtt_client.connect(mqtt_host, int(mqtt_port), 60)
 
 app = Application(

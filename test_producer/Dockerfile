@@ -1,20 +1,10 @@
-FROM node:23
-
-RUN groupadd -r appuser && useradd -r -g appuser -d /app -s /sbin/nologin appuser
-
+FROM node:22-bookworm-slim
 WORKDIR /app
-
-COPY package.json /app
-COPY package-lock.json /app
-
-RUN npm install --production
-
-RUN chown -R appuser:appuser /app
-
-USER appuser
-
-COPY ./index.js /app/
-
-HEALTHCHECK NONE
-
-ENTRYPOINT [ "npm", "run", "start:production" ]
+COPY test_producer/package.json test_producer/package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
+COPY test_producer/index.js ./
+COPY LICENSE NOTICE.md THIRD_PARTY_NOTICES.md /usr/share/doc/foresight-next-ai-tools/
+ENV NODE_ENV=production
+COPY licenses/ /usr/share/doc/foresight-next-ai-tools/licenses/
+USER node
+CMD ["node", "index.js"]
